@@ -1,0 +1,56 @@
+name: Android APK Derle
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Debug & Release APK Oluştur
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu İndir (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Proje Dosyalarını Hazırla
+        run: |
+          if [ -f "SatrancKocu-Android.zip" ]; then
+            unzip -o SatrancKocu-Android.zip
+          fi
+          if [ -d "SatrancKocu" ]; then
+            cp -r SatrancKocu/. .
+          fi
+
+      - name: JDK 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Gradle Kur ve Önbellekle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Debug APK Derle
+        run: gradle assembleDebug --no-daemon
+
+      - name: Release (İmzasız) APK Derle
+        run: gradle assembleRelease --no-daemon
+
+      - name: Debug APK Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SatrancKocu-Debug-APK
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Release APK Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SatrancKocu-Release-APK
+          path: app/build/outputs/apk/release/*.apk
+          
